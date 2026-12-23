@@ -6,12 +6,24 @@
 <title>North V2 · 离线编程教练</title>
 <link rel="stylesheet" href="/style.css">
 <header>
-  <strong><b>&gt;_</b> North <sup>V2</sup></strong>
+  <strong><b>&gt;_</b> North <sup>V2.1</sup></strong>
   <nav></nav>
+  <button id="openIssues" disabled>问题反馈</button>
   <button id="export" disabled onclick="syncSession()" title="导出进度和复盘笔记，不含代码与录音">导出会话摘要</button>
 </header>
 <main>正在读取本地记录…</main>
 <footer class="row"><span id="status" role="status"></span><span>仅本机 · SQLite</span></footer>
+<dialog id="issues" aria-labelledby="issueTitle">
+  <div class="row"><h2 id="issueTitle">问题反馈</h2><button id="closeIssues">关闭</button></div>
+  <p class="muted">描述会自动保存在本机。导出后由你决定是否发送。</p>
+  <div class="row"><label for="description" id="draftTitle">新问题</label><button id="newIssue">＋ 再记一条</button></div>
+  <textarea id="description" maxlength="4000" placeholder="你点了哪里？预期看到什么？实际发生了什么？请勿粘贴密钥、公司代码或个人信息。"></textarea>
+  <div id="issueStatus" role="status"></div>
+  <div class="row"><h3>已记录的问题</h3><button id="chooseAll">全选</button></div>
+  <div id="issueRows"></div>
+  <label class="muted"><input type="checkbox" id="diagnostics" checked>附带设备、页面和模型状态，不含原始日志</label>
+  <div class="row wrap"><button id="issueExport" class="primary">导出问题报告</button><span id="issueCount"></span></div>
+</dialog>
 <dialog id="receipt">
   <h2>会话摘要已保存</h2>
   <p id="locationText"></p>
@@ -20,5 +32,5 @@
   <div class="row wrap"><button onclick="copyReport()">复制摘要</button><a id="download">下载 Markdown</a>
   <button class="primary" onclick="$('#receipt').close()">完成</button></div>
 </dialog>
-<script src="/app.js"></script><script src="/coach.js"></script>
+<script src="/app.js"></script><script src="/coach.js"></script><script src="/feedback.js"></script>
 </html>

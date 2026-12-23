@@ -1,3 +1,4 @@
+let connection='未检测', requestState='未请求'
 let inFlight=false, days=[], rev=0, saving=Promise.resolve(), dirty=false, waiting=null, saveTimer, url
 const duration=()=>d.minutes[tab]??d.minutes[0]
 const notify=(msg,error=false)=>{
@@ -49,6 +50,7 @@ async function init(){
     go(0,next())
     notify('已载入本地进度')
     $('#export').disabled=false
+    $('#openIssues').disabled=false
   }catch(e){$('main').textContent='无法加载，请通过启动脚本打开 North。'+e.message}
 }
 function retryList(ids){
@@ -77,17 +79,19 @@ let generation=0
 async function checkModels(){
   let node=$('#modelState'),id=++generation
   if(!node||waiting)return
+  connection='未检测'
   $('#cancel').style.display='none'
   $('#hintAI').disabled=$('#reviewAI').disabled=true
   try{
     const {models}=await api('models')
     if(id!==generation||!node.isConnected)return
+    connection=models.includes(selected())?'已连接，模型可用':'已连接，未安装所选模型'
     if(!models.includes(selected()))throw Error('模型未安装。终端运行 ollama pull '+selected())
     node.textContent='本地模型可用 · 回答后释放模型内存'
     node.className=''
     $('#hintAI').disabled=$('#reviewAI').disabled=false
   }catch(e){
-    if(id===generation){node.textContent=e.message+' 也可以回编程页用预设提示。';node.className='error'}
+    if(id===generation){if(connection==='未检测')connection='检测失败';node.textContent=e.message+' 也可以回编程页用预设提示。';node.className='error'}
   }
 }
 async function consult(review){
@@ -103,6 +107,7 @@ async function consult(review){
     return
   }
   const model=selected(),controller=new AbortController()
+  requestState='等待响应'
   waiting=controller
   $('#model').disabled=$('#hintAI').disabled=$('#reviewAI').disabled=true
   $('#cancel').hidden=false
@@ -111,6 +116,7 @@ async function consult(review){
   const prior=(r.coach||[]).slice(-1)[0]?.text||data[n-1]?.redo||''
   try{
     const result=await api('coach',{day:n,code,question,model,prior,mode:review?'review':'hint'},controller.signal)
+    requestState='成功'
     r.coach??=[]
     r.coach.push({type:review?'代码评审':'思路提示',model,question,at:new Date().toLocaleString(),text:result.text})
     if(!review)r.guided=true
@@ -120,6 +126,10 @@ async function consult(review){
     $('#coachReply').textContent=result.text
     $('#coachReply').scrollIntoView({block:'nearest'})
   }catch(e){
+    requestState=controller.signal.aborted?'已取消':
+      e.message.startsWith('Ollama 响应超时')?'超时':
+      e.message.startsWith('未能连接')?'连接失败':
+      e.message.startsWith('上一条请求')?'模型忙':'请求失败'
     output.textContent=controller.signal.aborted?'已取消等待。模型可能仍在完成这次计算。':e.message
   }finally{
     waiting=null
@@ -130,7 +140,7 @@ async function consult(review){
 async function copyReport(){
   try{
     await navigator.clipboard.writeText($('#report').value)
-    $('#clipStatus').textContent='已复制。回到本会话粘贴即可，发送前请检查手写笔记。'
+    $('#clipStatus').textContent='已复制。回到本会话粘贴即可，发送前请检查内容。'
   }catch{
     $('#report').select()
     $('#clipStatus').textContent='浏览器未允许自动复制。请按 ⌘C，或拖入保存的文件。'
@@ -139,7 +149,11 @@ async function copyReport(){
 async function syncSession(){
   $('#export').disabled=true
   try{
-    const exporting=flush().then(()=>api('export',{rev}))
+    await showExport(flush().then(()=>api('export',{rev})), '会话摘要已保存', '含复盘笔记，不含代码、录音或模型原文。')
+  }catch(e){alert('导出失败：'+e.message)}
+  finally{$('#export').disabled=false}
+}
+async function showExport(exporting, title, note){
     // Safari requires the clipboard write to begin within the user gesture.
     let copied=false
     if(window.ClipboardItem&&navigator.clipboard?.write){
@@ -150,16 +164,16 @@ async function syncSession(){
       }catch{}
     }
     const result=await exporting
-    $('#locationText').textContent=result.file+' · 含复盘笔记，不含代码、录音或模型原文。'
+    $('#receipt h2').textContent=title
+    $('#clipStatus').textContent='正在复制…'
+    $('#locationText').textContent=result.file+' · '+note
     $('#report').value=result.text
     if(url)URL.revokeObjectURL(url)
     url=URL.createObjectURL(new Blob([result.text],{type:'text/markdown'}))
     $('#download').href=url
     $('#download').download=result.file.split('/').pop()
     $('#receipt').showModal()
-    if(await copied)$('#clipStatus').textContent='已复制。回到本会话粘贴即可，发送前请检查手写笔记。'
+    if(await copied)$('#clipStatus').textContent='已复制。回到本会话粘贴即可，发送前请检查内容。'
     else await copyReport()
-  }catch(e){alert('导出失败：'+e.message)}
-  finally{$('#export').disabled=false}
 }
 init()

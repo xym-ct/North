@@ -11,6 +11,8 @@ import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from feedback import Feedback, Problem
+
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "web"
 DAYS = json.loads((WEB / "days.json").read_text(encoding="utf8"))
@@ -19,15 +21,12 @@ MODEL_LOCK = threading.Lock()
 MAX_BYTES = 8 * 1024 * 1024
 
 
-class Problem(Exception):
-    pass
-
-
 class Store:
     def __init__(self, folder):
         self.folder = folder
         folder.mkdir(exist_ok=True, parents=True)
         self.path = folder / "north.sqlite3"
+        self.issues = Feedback(self.path, MODELS)
         with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("CREATE TABLE IF NOT EXISTS progress (id INTEGER PRIMARY KEY, rev INTEGER, body TEXT)")
             db.execute("INSERT OR IGNORE INTO progress VALUES (1,0,'{}')")
@@ -114,6 +113,8 @@ def ollama(endpoint, payload=None):
         if res.status != 200:
             raise Problem("Ollama 返回错误，请检查模型安装和可用内存。")
         return json.loads(res.read(1024*1024))
+    except TimeoutError:
+        raise Problem("Ollama 响应超时，请缩短输入后重试。")
     except (OSError, http.client.HTTPException, ValueError):
         raise Problem("未能连接本机 Ollama，或响应超时。请打开 Ollama 后重试。")
     finally:
@@ -175,6 +176,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403,{})
         assets = {"/":("index.html","text/html"),"/app.js":("app.js","text/javascript"),
                   "/coach.js":("coach.js","text/javascript"),"/style.css":("style.css","text/css"),
+                  "/feedback.js":("feedback.js","text/javascript"),
                   "/days.json":("days.json","application/json")}
         if self.path in assets:
             name,mime = assets[self.path]
@@ -192,7 +194,11 @@ class Handler(BaseHTTPRequestHandler):
                 raise Problem("数据超过 8 MB，请先导出 JSON 备份。")
             obj = json.loads(self.rfile.read(size))
             store = self.server.store
-            actions = {"/state":store.load, "/save":lambda:store.save(obj),
+            actions = {"/issues": store.issues.list,
+                       "/issue/save": lambda: store.issues.change(obj),
+                       "/issue/delete": lambda: store.issues.change(obj, delete=True),
+                       "/issue/export": lambda: store.issues.export(obj),
+                       "/state":store.load, "/save":lambda:store.save(obj),
                        "/export":lambda:store.export(obj["rev"]), "/coach":lambda:coach(obj),
                        "/models":lambda:{"models":models()}}
             if self.path not in actions:

@@ -24,3 +24,21 @@ dialog::backdrop{background:#12203865}dialog h2{margin:0}#report{height:35vh;fon
 #modelState{font-size:15px}details .note{font-size:15px}
 @media(max-width:1080px){nav{gap:2px}nav button,.tabs button{padding-inline:5px;font-size:15px}header strong{padding-right:8px}}
 @media(max-width:680px){header{padding:12px 8px 0;gap:5px}header strong{font-size:19px;padding:0}strong b{margin-right:3px}#export{padding:5px;font-size:13px}.tabs{gap:2px}.tabs button,nav button{font-size:14px;padding-inline:2px}.actions button{font-size:14px;padding-inline:6px}.top .row{flex-shrink:0}}
+#openIssues{margin-left:auto;font-size:15px;white-space:nowrap}
+#export{margin-left:0}
+#issues{width:640px;max-width:94%;max-height:90vh}
+#issues h3{margin:15px 0;font-size:18px}
+#issues button:not(.primary){font-size:14px;padding:5px 10px}
+#description{height:126px;resize:vertical}
+#issueStatus,#issueCount,#issueRows{font-size:14px;color:#56637a}
+#issueStatus.error{color:#ac3913}
+#issueRows{max-height:29vh;overflow:auto;margin-bottom:16px}
+.issueRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:9px 6px;border-top:1px solid var(--line)}
+.issueRow.editing{background:#f1f6ff}
+#issues .issueText{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;border:0;color:#10131a;background:transparent;font-size:16px;padding:3px}
+.issueRow details{grid-column:2/-1;margin:0;white-space:pre-line;overflow-wrap:anywhere}
+#issues .wrap{margin-bottom:0}
+@media(max-width:1080px){header{gap:8px}#openIssues,#export{padding:6px;font-size:14px}}
+@media(max-width:680px){header{gap:4px}header sup{display:none}#openIssues,#export{font-size:13px;padding:5px}#export:before{content:none}#issues{padding:15px}#issues h2{font-size:20px}}
+
+@media(min-width:941px) and (max-width:1180px){header{gap:7px;padding:0 12px}nav{gap:0}nav button{padding-inline:6px;font-size:15px}header strong{font-size:21px;padding-right:8px}#openIssues,#export{font-size:14px;padding-inline:7px}}
