@@ -9,6 +9,9 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
+
+import north
 from zipfile import ZipFile
 
 from feedback import VERSION
@@ -73,6 +76,12 @@ class PlatformTests(unittest.TestCase):
             return obj
         finally:
             conn.close()
+
+    def test_no_reverse_dns_at_startup(self):
+        with patch("socket.getfqdn", side_effect=AssertionError("unexpected host lookup")):
+            with north.server(self.root/"data") as server:
+                self.assertEqual(server.server_name, "127.0.0.1")
+                self.assertTrue(server.server_port > 0)
 
     def test_launcher_and_lock(self):
         port = self.start()

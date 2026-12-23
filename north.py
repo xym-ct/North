@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+from socketserver import TCPServer
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -253,8 +254,16 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+class LocalServer(ThreadingHTTPServer):
+    def server_bind(self):
+        # HTTPServer resolves a hostname here. Only a numeric loopback address
+        # is needed; starting the offline app must not wait on the DNS resolver.
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address
+
+
 def server(folder, port=0):
-    s = ThreadingHTTPServer(("127.0.0.1",port), Handler)
+    s = LocalServer(("127.0.0.1",port), Handler)
     s.host = "127.0.0.1:"+str(s.server_port)
     s.store = Store(folder)
     s.writes = threading.Lock()
