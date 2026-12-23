@@ -1,0 +1,22 @@
+# Personal training state, exports and recordings
+/data/
+*.sqlite3*
+*.db
+North-*.md
+North-*.json
+Day*-*.webm
+Day*-*.m4a
+Day*-*.ogg
+.env
+.env.*
+*.zip
+
+# Local development and test artifacts
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+/V2-*.png
+.DS_Store
+.vscode/
+.idea/

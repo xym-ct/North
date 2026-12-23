@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>North V2 · 离线编程教练</title>
+<link rel="stylesheet" href="/style.css">
+<header>
+  <strong><b>&gt;_</b> North <sup>V2</sup></strong>
+  <nav></nav>
+  <button id="export" disabled onclick="syncSession()" title="导出进度和复盘笔记，不含代码与录音">导出会话摘要</button>
+</header>
+<main>正在读取本地记录…</main>
+<footer class="row"><span id="status" role="status"></span><span>仅本机 · SQLite</span></footer>
+<dialog id="receipt">
+  <h2>会话摘要已保存</h2>
+  <p id="locationText"></p>
+  <p id="clipStatus"></p>
+  <textarea readonly aria-label="会话摘要" id="report"></textarea>
+  <div class="row wrap"><button onclick="copyReport()">复制摘要</button><a id="download">下载 Markdown</a>
+  <button class="primary" onclick="$('#receipt').close()">完成</button></div>
+</dialog>
+<script src="/app.js"></script><script src="/coach.js"></script>
+</html>
