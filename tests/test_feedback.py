@@ -39,7 +39,7 @@ class TestFeedback(TestCase):
         for text in ("补充描述","第二个问题","Day 3","超时",north.MODELS[0]):
             self.assertIn(text,batch["text"])
         self.assertNotIn("SECRET",batch["text"])
-        self.assertEqual((self.folder/"exports"/Path(batch["file"]).name).read_text(),batch["text"])
+        self.assertEqual((self.folder/"exports"/Path(batch["file"]).name).read_text(encoding="utf-8"),batch["text"])
         self.issues.change(b,delete=True)
         self.assertEqual(len(self.issues.list()["items"]),1)
 

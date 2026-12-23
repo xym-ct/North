@@ -19,7 +19,7 @@ class TestNorth(unittest.TestCase):
         self.store.save(dict(data=data,rev=0))
         self.assertEqual(north.Store(self.store.folder).load()["data"],data)
         out=self.store.export(1)
-        self.assertEqual((self.store.folder/"exports"/Path(out["file"]).name).read_text(),out["text"])
+        self.assertEqual((self.store.folder/"exports"/Path(out["file"]).name).read_text(encoding="utf-8"),out["text"])
         self.assertIn("Day 2 ",out["text"])
         self.assertIn("测边界",out["text"])
         self.assertNotIn("隐私",out["text"])

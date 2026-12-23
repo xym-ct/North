@@ -1,5 +1,7 @@
 """One-time import from a pre-updater installation. Never modify the source."""
 from pathlib import Path
+import argparse
+import sqlite3
 import shutil
 import sys
 import tempfile
@@ -29,9 +31,29 @@ def migrate(old, root):
         dest.rename(target)
 
 
-if __name__ == "__main__":
+def choose_folder():
     try:
-        migrate(Path(sys.argv[1]), Path(__file__).resolve().parent)
-    except (OSError,ValueError) as exc:
+        import tkinter
+        from tkinter.filedialog import askdirectory
+        window = tkinter.Tk()
+        window.withdraw()
+        try:
+            folder = askdirectory(title="请先关闭新旧 North，再选择旧版程序目录", mustexist=True)
+        finally:
+            window.destroy()
+    except ImportError:
+        folder = input("请输入旧版 North 目录：").strip().strip('"')
+    if not folder:
+        sys.exit("未选择目录，已取消迁入。")
+    return folder
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="复制旧版 North 数据到全新的安装目录")
+    parser.add_argument("folder", nargs="?")
+    args = parser.parse_args()
+    try:
+        migrate(Path(args.folder or choose_folder()).expanduser().resolve(), Path(__file__).resolve().parent)
+    except (OSError, ValueError, sqlite3.Error) as exc:
         sys.exit(str(exc))
     print("已复制数据库和导出文件，原目录保持不变。")

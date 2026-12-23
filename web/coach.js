@@ -147,7 +147,7 @@ async function copyReport(){
     $('#clipStatus').textContent='已复制。回到本会话粘贴即可，发送前请检查内容。'
   }catch{
     $('#report').select()
-    $('#clipStatus').textContent='浏览器未允许自动复制。请按 ⌘C，或拖入保存的文件。'
+    $('#clipStatus').textContent='浏览器未允许自动复制。请按 Ctrl+C（Mac 用 ⌘C），或拖入保存的文件。'
   }
 }
 async function syncSession(){

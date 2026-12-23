@@ -6,4 +6,4 @@ if ! python3 -c 'import sys,sqlite3; assert sys.version_info >= (3,9)' 2>/dev/nu
   read -r -p "回车退出"
   exit 1
 fi
-exec python3 -B north.py
+exec python3 -B north.py "$@"

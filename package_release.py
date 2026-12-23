@@ -6,11 +6,12 @@ from feedback import VERSION
 ROOT = Path(__file__).resolve().parent
 FILES = (
     "README.md", "north.py", "launcher.py", "feedback.py", "updater.py", "migrate.py",
-    "启动North.command", "迁入旧版数据.command", "web/index.html", "web/app.js",
+    "启动North.command", "迁入旧版数据.command", "启动North.bat", "迁入旧版数据.bat",
+    "启动North.sh", "迁入旧版数据.sh", "web/index.html", "web/app.js",
     "web/coach.js", "web/feedback.js", "web/update.js", "web/days.json", "web/style.css",
     "docs/feedback.png", "docs/training.png", "docs/coach.png", "tests/__init__.py",
     "tests/browser.mjs", "tests/fixture.py", "tests/test_feedback.py", "tests/test_north.py",
-    "tests/test_updater.py", "package_release.py"
+    "tests/test_updater.py", "tests/test_platforms.py", "package_release.py"
 )
 
 
