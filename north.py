@@ -8,10 +8,15 @@ from pathlib import Path
 import sqlite3
 import sys
 import threading
-import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from feedback import Feedback, Problem
+if __name__ == "__main__":
+    import launcher
+    launcher.run()
+    sys.exit()
+
+from feedback import Feedback, Problem, VERSION
+import updater
 
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "web"
@@ -55,17 +60,26 @@ class Store:
         folder.mkdir(exist_ok=True)
         now = dt.datetime.now().astimezone()
         name = now.strftime("North-%Y%m%d-%H%M%S-%f.md")
-        body = summary(snapshot["data"], now)
+        body = summary(snapshot["data"], now, profile(self.folder.parent))
         with (folder / name).open("x", encoding="utf8") as f:
             f.write(body)
         return dict(text=body, file="data/exports/" + name)
 
 
-def summary(data, now):
+def profile(root):
+    path = root/"personal.json"
+    if not path.is_file():
+        return {}
+    obj = json.loads(path.read_text(encoding="utf8"))
+    return {k: obj[k] for k in ("goal","project","jobs") if isinstance(obj.get(k), str)}
+
+
+def summary(data, now, personal=None):
     records = [data.get(str(i), {}) for i in range(90)]
     completed = [bool(x.get("spoken") and x.get("last") in ("独立","提示","参考")) for x in records]
+    goal = (personal or {}).get("goal","练习方向为 Linux 通信软件开发。")
     lines = ["# North V2 学习交接", now.isoformat(timespec="seconds"),
-             "练习方向为 Linux 通信软件开发。以独立实现为主，先让我尝试，每次只给一个提示。口语一次问一题。",
+             goal+"以独立实现为主，先让我尝试，每次只给一个提示。口语一次问一题。",
              f"完成 {sum(completed)}/90 天，首次独立 {sum(r.get('first')=='独立' for r in records)} 天。"]
     if all(completed):
         lines.append("下一步：结业复盘并设计多进程设备控制器。")
@@ -176,6 +190,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403,{})
         assets = {"/":("index.html","text/html"),"/app.js":("app.js","text/javascript"),
                   "/coach.js":("coach.js","text/javascript"),"/style.css":("style.css","text/css"),
+                  "/update.js":("update.js","text/javascript"),
                   "/feedback.js":("feedback.js","text/javascript"),
                   "/days.json":("days.json","application/json")}
         if self.path in assets:
@@ -194,20 +209,45 @@ class Handler(BaseHTTPRequestHandler):
                 raise Problem("数据超过 8 MB，请先导出 JSON 备份。")
             obj = json.loads(self.rfile.read(size))
             store = self.server.store
-            actions = {"/issues": store.issues.list,
+            actions = {"/updates/check": updater.latest,
+                       "/updates/version": lambda: {"version": VERSION},
+                       "/updates/install": lambda: self.install(obj),
+                       "/issues": store.issues.list,
                        "/issue/save": lambda: store.issues.change(obj),
                        "/issue/delete": lambda: store.issues.change(obj, delete=True),
                        "/issue/export": lambda: store.issues.export(obj),
-                       "/state":store.load, "/save":lambda:store.save(obj),
+                       "/state":lambda:dict(store.load(), version=VERSION, profile=profile(store.folder.parent)), "/save":lambda:store.save(obj),
                        "/export":lambda:store.export(obj["rev"]), "/coach":lambda:coach(obj),
                        "/models":lambda:{"models":models()}}
             if self.path not in actions:
                 return self.reply(404,{})
-            self.reply(200,actions[self.path]())
+            if self.path in ("/updates/install", "/save", "/issue/save", "/issue/delete"):
+                if not self.server.writes.acquire(blocking=False):
+                    raise Problem("正在写入或升级，请稍后再试。")
+                try:
+                    if self.server.upgrade:
+                        raise Problem("正在重启，请刷新页面。")
+                    result = actions[self.path]()
+                finally:
+                    self.server.writes.release()
+            else:
+                result = actions[self.path]()
+            self.reply(200,result)
         except Problem as exc:
             self.reply(409,{"error":str(exc)})
         except (ValueError,KeyError,TypeError,AttributeError,sqlite3.Error,OSError):
             self.reply(400,{"error":"请检查数据格式、存储权限和磁盘空间。"})
+
+    def install(self, obj):
+        server = self.server
+        if not server.install_root or MODEL_LOCK.locked():
+            raise Problem("请等待教练完成请求，再通过正式启动程序升级。")
+        if obj.get("rev") != server.store.load()["rev"]:
+            raise Problem("学习进度已变化，请刷新后再升级。")
+        server.upgrade = updater.install(server.install_root, server.store, obj)
+        # Shutdown runs in a different thread, after the response has been sent.
+        threading.Timer(.5, server.shutdown).start()
+        return {"target": server.upgrade["version"], "backup":server.upgrade["backup"]}
 
     def log_message(self,*args):
         pass
@@ -217,17 +257,7 @@ def server(folder, port=0):
     s = ThreadingHTTPServer(("127.0.0.1",port), Handler)
     s.host = "127.0.0.1:"+str(s.server_port)
     s.store = Store(folder)
+    s.writes = threading.Lock()
+    s.upgrade = None
+    s.install_root = None
     return s
-
-
-if __name__=="__main__":
-    os.umask(0o077)
-    with server(ROOT / "data") as s:
-        url = "http://"+s.host
-        print("North V2  "+url+"   按 Control+C 退出",flush=True)
-        if "--no-browser" not in sys.argv:
-            webbrowser.open(url)
-        try:
-            s.serve_forever()
-        except KeyboardInterrupt:
-            pass

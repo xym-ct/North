@@ -6,13 +6,20 @@
 <title>North V2 · 离线编程教练</title>
 <link rel="stylesheet" href="/style.css">
 <header>
-  <strong><b>&gt;_</b> North <sup>V2.1</sup></strong>
+  <strong><b>&gt;_</b> North <sup id="version">V2.2</sup></strong>
   <nav></nav>
   <button id="openIssues" disabled>问题反馈</button>
   <button id="export" disabled onclick="syncSession()" title="导出进度和复盘笔记，不含代码与录音">导出会话摘要</button>
 </header>
 <main>正在读取本地记录…</main>
-<footer class="row"><span id="status" role="status"></span><span>仅本机 · SQLite</span></footer>
+<footer class="row"><span id="status" role="status"></span><button disabled id="checkUpdates">检查更新</button></footer>
+<dialog id="updates" aria-labelledby="updateTitle">
+  <h2 id="updateTitle">检查更新</h2>
+  <p id="updateStatus" role="status"></p>
+  <div id="updateNotes"></div>
+  <p class="muted">仅向 GitHub 请求 North 正式版信息和安装包。学习记录与反馈保留在本机。</p>
+  <div class="row"><button id="closeUpdates">关闭</button><button id="upgrade" class="primary" hidden>一键升级</button></div>
+</dialog>
 <dialog id="issues" aria-labelledby="issueTitle">
   <div class="row"><h2 id="issueTitle">问题反馈</h2><button id="closeIssues">关闭</button></div>
   <p class="muted">描述会自动保存在本机。导出后由你决定是否发送。</p>
@@ -33,4 +40,5 @@
   <button class="primary" onclick="$('#receipt').close()">完成</button></div>
 </dialog>
 <script src="/app.js"></script><script src="/coach.js"></script><script src="/feedback.js"></script>
+<script src="/update.js"></script>
 </html>

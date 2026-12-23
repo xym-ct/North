@@ -42,3 +42,6 @@ dialog::backdrop{background:#12203865}dialog h2{margin:0}#report{height:35vh;fon
 @media(max-width:680px){header{gap:4px}header sup{display:none}#openIssues,#export{font-size:13px;padding:5px}#export:before{content:none}#issues{padding:15px}#issues h2{font-size:20px}}
 
 @media(min-width:941px) and (max-width:1180px){header{gap:7px;padding:0 12px}nav{gap:0}nav button{padding-inline:6px;font-size:15px}header strong{font-size:21px;padding-right:8px}#openIssues,#export{font-size:14px;padding-inline:7px}}
+#updates [hidden]{display:none}
+#updateNotes{white-space:pre-wrap;max-height:40vh;overflow:auto;margin-bottom:12px}
+#checkUpdates{color:var(--blue);font-size:15px;padding:5px 12px}

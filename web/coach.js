@@ -1,3 +1,4 @@
+let localProfile={}
 let connection='未检测', requestState='未请求'
 let inFlight=false, days=[], rev=0, saving=Promise.resolve(), dirty=false, waiting=null, saveTimer, url
 const duration=()=>d.minutes[tab]??d.minutes[0]
@@ -43,6 +44,9 @@ window.addEventListener('beforeunload',e=>{
 async function init(){
   try{
     const state=await api('state')
+    localProfile=state.profile||{}
+    $('#version').textContent='V'+state.version
+    $('#checkUpdates').disabled=false
     rev=state.rev
     data=state.data
     days=await (await fetch('/days.json')).json()
