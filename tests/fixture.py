@@ -10,7 +10,7 @@ def fake(endpoint,payload=None):
 
 if __name__=="__main__":
     north.ollama=fake
-    with tempfile.TemporaryDirectory() as folder, north.server(Path(folder)) as server:
+    with tempfile.TemporaryDirectory() as folder, north.server(Path(folder)/"data") as server:
         print("http://"+server.host,flush=True)
         try:
             server.serve_forever()

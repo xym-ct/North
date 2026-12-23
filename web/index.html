@@ -6,13 +6,27 @@
 <title>North V2 · 离线编程教练</title>
 <link rel="stylesheet" href="/style.css">
 <header>
-  <strong><b>&gt;_</b> North <sup id="version">V2.3</sup></strong>
+  <strong><b>&gt;_</b> North <sup id="version">V2.4</sup></strong>
   <nav></nav>
   <button id="openIssues" disabled>问题反馈</button>
   <button id="export" disabled onclick="syncSession()" title="导出进度和复盘笔记，不含代码与录音">导出会话摘要</button>
 </header>
 <main>正在读取本地记录…</main>
-<footer class="row"><span id="status" role="status"></span><button disabled id="checkUpdates">检查更新</button></footer>
+<footer class="row wrap"><span id="status" role="status"></span><button disabled id="syncOpen">进度同步</button><button disabled id="checkUpdates">检查更新</button></footer>
+<dialog id="syncPanel" aria-labelledby="syncTitle">
+  <h2 id="syncTitle">跨设备进度同步</h2>
+  <p>在每台电脑上选择同一个私人同步文件夹。请先用 OneDrive 或 Syncthing 等工具同步这个文件夹，并保留本地副本。</p>
+  <label for="syncFolder">这台电脑上的文件夹完整路径</label>
+  <input type="text" id="syncFolder" placeholder="粘贴路径，勿选择 North 安装目录" autocomplete="off">
+  <p class="muted">验收勾选、提示使用情况、打卡、口语成绩、复盘笔记与项目进度会以明文写入。练习源码、录音、教练对话与问题反馈留在本机。请勿在笔记中填写隐私信息。</p>
+  <p id="syncStatus" role="status"></p>
+  <div class="row wrap">
+    <button id="syncClose">关闭</button>
+    <button id="syncOff" hidden>停用同步</button>
+    <button id="syncNow" hidden>立即同步</button>
+    <button id="syncEnable" class="primary">备份并启用</button>
+  </div>
+</dialog>
 <dialog id="updates" aria-labelledby="updateTitle">
   <h2 id="updateTitle">检查更新</h2>
   <p id="updateStatus" role="status"></p>
@@ -39,6 +53,6 @@
   <div class="row wrap"><button onclick="copyReport()">复制摘要</button><a id="download">下载 Markdown</a>
   <button class="primary" onclick="$('#receipt').close()">完成</button></div>
 </dialog>
-<script src="/app.js"></script><script src="/coach.js"></script><script src="/feedback.js"></script>
+<script src="/app.js"></script><script src="/sync.js"></script><script src="/coach.js"></script><script src="/feedback.js"></script>
 <script src="/update.js"></script>
 </html>

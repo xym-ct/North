@@ -18,6 +18,7 @@ if __name__ == "__main__":
 
 from feedback import Feedback, Problem, VERSION
 import updater
+from progress_sync import Replica
 
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "web"
@@ -37,6 +38,8 @@ class Store:
             db.execute("CREATE TABLE IF NOT EXISTS progress (id INTEGER PRIMARY KEY, rev INTEGER, body TEXT)")
             db.execute("INSERT OR IGNORE INTO progress VALUES (1,0,'{}')")
 
+        self.sync = Replica(self)
+
     def load(self):
         with closing(sqlite3.connect(self.path)) as db, db:
             rev, body = db.execute("SELECT rev,body FROM progress WHERE id=1").fetchone()
@@ -47,10 +50,13 @@ class Store:
         if not isinstance(data, dict):
             raise Problem("记录格式不正确")
         with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            old = db.execute("SELECT body FROM progress WHERE id=1").fetchone()[0]
             updated = db.execute("UPDATE progress SET rev=rev+1,body=? WHERE id=1 AND rev=?",
                                  (json.dumps(data, ensure_ascii=False), obj["rev"]))
             if not updated.rowcount:
                 raise Problem("另一个窗口已更新进度。请先导出 JSON 备份，再刷新。")
+            self.sync.saved(db, json.loads(old), data)
         return dict(rev=obj["rev"] + 1)
 
     def export(self, rev):
@@ -191,6 +197,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403,{})
         assets = {"/":("index.html","text/html"),"/app.js":("app.js","text/javascript"),
                   "/coach.js":("coach.js","text/javascript"),"/style.css":("style.css","text/css"),
+                  "/sync.js":("sync.js","text/javascript"),
                   "/update.js":("update.js","text/javascript"),
                   "/feedback.js":("feedback.js","text/javascript"),
                   "/days.json":("days.json","application/json")}
@@ -213,16 +220,19 @@ class Handler(BaseHTTPRequestHandler):
             actions = {"/updates/check": updater.latest,
                        "/updates/version": lambda: {"version": VERSION},
                        "/updates/install": lambda: self.install(obj),
+                       "/sync/config": lambda: store.sync.configure(obj["path"]),
+                       "/sync/exchange": store.sync.exchange,
+                       "/sync/apply": lambda: store.sync.apply(obj["rev"]),
                        "/issues": store.issues.list,
                        "/issue/save": lambda: store.issues.change(obj),
                        "/issue/delete": lambda: store.issues.change(obj, delete=True),
                        "/issue/export": lambda: store.issues.export(obj),
-                       "/state":lambda:dict(store.load(), version=VERSION, profile=profile(store.folder.parent)), "/save":lambda:store.save(obj),
+                       "/state":lambda:dict(store.load(), syncPath=store.sync.path, version=VERSION, profile=profile(store.folder.parent)), "/save":lambda:store.save(obj),
                        "/export":lambda:store.export(obj["rev"]), "/coach":lambda:coach(obj),
                        "/models":lambda:{"models":models()}}
             if self.path not in actions:
                 return self.reply(404,{})
-            if self.path in ("/updates/install", "/save", "/issue/save", "/issue/delete"):
+            if self.path in ("/updates/install", "/save", "/sync/config", "/sync/apply", "/issue/save", "/issue/delete"):
                 if not self.server.writes.acquire(blocking=False):
                     raise Problem("正在写入或升级，请稍后再试。")
                 try:

@@ -27,6 +27,7 @@ function flush(){
     try{
       rev=(await api('save',{data,rev})).rev
       if(!dirty)notify('已保存到本机')
+      progressSync.schedule()
     }catch(e){
       dirty=true
       notify('未保存 · '+e.message,true)
@@ -55,6 +56,7 @@ async function init(){
     notify('已载入本地进度')
     $('#export').disabled=false
     $('#openIssues').disabled=false
+    progressSync.start(state.syncPath)
   }catch(e){$('main').textContent='无法加载，请通过启动脚本打开 North。'+e.message}
 }
 function retryList(ids){
