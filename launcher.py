@@ -52,7 +52,7 @@ def run():
 def load_app(directory, data, port):
     # Use a fresh set of application modules, without replacing the terminal
     # process or reinterpreting paths with non-ASCII characters and spaces.
-    for name in ("north", "updater", "feedback", "progress_sync"):
+    for name in ("north", "updater", "feedback", "progress_sync", "vocabulary"):
         sys.modules.pop(name, None)
     sys.path.insert(0, str(directory))
     try:

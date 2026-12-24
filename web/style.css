@@ -48,3 +48,26 @@ dialog::backdrop{background:#12203865}dialog h2{margin:0}#report{height:35vh;fon
 #syncFolder{width:100%;display:block;margin:8px 0;padding:12px;border:1px solid #a9b9ca;border-radius:8px;font:inherit}
 #syncStatus{background:#edf4fa;padding:12px;border-radius:8px}
 #status{flex:1}
+.vEntry,.vScene,.vQuestion{background:#eff5ff;border-radius:10px;padding:14px 18px}
+.vEntry{font-size:15px;margin:18px 0}
+.vEntry b{font-size:18px;color:#153c88}
+#vocabulary{width:740px;max-width:95%;max-height:92vh;color:#172742}
+#vocabulary textarea{display:block;min-height:90px;height:106px;margin:6px 0 16px;width:100%}
+#vocabulary button{font-size:15px;padding:7px 13px}
+#vocabulary details button{margin:8px 0;text-align:left;max-width:100%;overflow-wrap:anywhere}
+#vocabulary .muted{margin:12px 0;font-size:14px}
+#vocabulary h2{margin:0 0 8px}
+.vOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.vOptions label{display:grid;gap:5px;font-size:15px}
+.vOptions select{width:100%;padding:9px}
+.vTags{display:flex;flex-wrap:wrap;gap:6px;color:#1852ae;font-size:15px}
+.vTags span{background:#eaf1ff;border-radius:16px;padding:3px 12px}
+.vScene,.vQuestion,.vAnswer,.vItem{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+.vScene{background:#f2f5f9;border-left:4px solid #7895bf}
+.vItem{border-bottom:1px solid var(--line);padding:8px 0;font-size:16px}
+.vAnswer{margin-left:10%;background:#e2f5ee;border-radius:12px;padding:12px 16px}
+.vQuestion{margin-right:8%}
+#vThread{max-height:29vh;overflow:auto}
+#vMessage:not(:empty){position:sticky;bottom:0;background:white;padding:10px;color:#964419}
+#vMessage button{display:inline-flex;margin-left:6px}
+@media(max-width:680px){#vocabulary{padding:16px}.vOptions{grid-template-columns:1fr}.vOptions label{grid-template-columns:52px minmax(0,1fr)}#vocabulary .row{gap:8px}}

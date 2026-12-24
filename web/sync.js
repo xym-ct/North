@@ -15,7 +15,7 @@ const progressSync=(()=>{
   function editing(){
     return busy||waiting||timer||dirty||inFlight||(!page&&tab===2)||
       document.activeElement.matches('main textarea,main select,main input:not([type=checkbox])')||
-      $('#updates').open
+      $('#updates').open||$('#vocabulary').open
   }
   function schedule(){
     clearTimeout(delay)

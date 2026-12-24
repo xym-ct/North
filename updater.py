@@ -23,7 +23,7 @@ SOURCE = "https://api.github.com/repos/xym-ct/North/releases/latest"
 LIMIT = 12 * 1024 * 1024
 REQUIRED = {"north.py", "feedback.py", "updater.py", "launcher.py",
             "web/index.html", "web/style.css", "web/app.js", "web/coach.js",
-            "progress_sync.py", "web/sync.js", "web/feedback.js", "web/update.js", "web/days.json"}
+            "vocabulary.py", "web/vocabulary.js", "progress_sync.py", "web/sync.js", "web/feedback.js", "web/update.js", "web/days.json"}
 
 
 def version(value):

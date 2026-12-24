@@ -18,6 +18,7 @@ if __name__ == "__main__":
 
 from feedback import Feedback, Problem, VERSION
 import updater
+import vocabulary
 from progress_sync import Replica
 
 ROOT = Path(__file__).resolve().parent
@@ -197,6 +198,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403,{})
         assets = {"/":("index.html","text/html"),"/app.js":("app.js","text/javascript"),
                   "/coach.js":("coach.js","text/javascript"),"/style.css":("style.css","text/css"),
+                  "/vocabulary.js":("vocabulary.js","text/javascript"),
                   "/sync.js":("sync.js","text/javascript"),
                   "/update.js":("update.js","text/javascript"),
                   "/feedback.js":("feedback.js","text/javascript"),
@@ -220,6 +222,7 @@ class Handler(BaseHTTPRequestHandler):
             actions = {"/updates/check": updater.latest,
                        "/updates/version": lambda: {"version": VERSION},
                        "/updates/install": lambda: self.install(obj),
+                       "/vocabulary": lambda: vocabulary.practice(obj, ollama, MODEL_LOCK),
                        "/sync/config": lambda: store.sync.configure(obj["path"]),
                        "/sync/exchange": store.sync.exchange,
                        "/sync/apply": lambda: store.sync.apply(obj["rev"]),

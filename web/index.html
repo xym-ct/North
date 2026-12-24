@@ -6,7 +6,7 @@
 <title>North V2 · 离线编程教练</title>
 <link rel="stylesheet" href="/style.css">
 <header>
-  <strong><b>&gt;_</b> North <sup id="version">V2.4</sup></strong>
+  <strong><b>&gt;_</b> North <sup id="version">V2.5</sup></strong>
   <nav></nav>
   <button id="openIssues" disabled>问题反馈</button>
   <button id="export" disabled onclick="syncSession()" title="导出进度和复盘笔记，不含代码与录音">导出会话摘要</button>
@@ -54,5 +54,7 @@
   <button class="primary" onclick="$('#receipt').close()">完成</button></div>
 </dialog>
 <script src="/app.js"></script><script src="/sync.js"></script><script src="/coach.js"></script><script src="/feedback.js"></script>
+<dialog id="vocabulary" aria-labelledby="vTitle"></dialog>
+<script src="/vocabulary.js"></script>
 <script src="/update.js"></script>
 </html>

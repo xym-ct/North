@@ -45,7 +45,7 @@ function coding(){
 }
 const follow=['What did you try first?','Why did you choose this approach?','What could go wrong?','How did you verify it?','What would you do differently?']
 function english(){
- return '<h2>'+d.q+'</h2><p>'+d.cue+'</p><p>'+['先看最多 5 个关键词，从 30 秒逐步练到 2 分钟。','只看图讲 2–3 分钟，再答一个追问。','脱稿讲 3–5 分钟，再答两个追问。'][Math.floor(n/30)]+'</p><div class="row wrap">'+btn('开始录音','record()','primary','id="mic"')+btn('英文追问','ask()')+'</div><p id="ask"></p>'+(clips[n]||[]).map((c,i)=>'<audio controls src="'+c.url+'"></audio><a download="Day'+(n+1)+'-'+(i+1)+'.'+c.ext+'" href="'+c.url+'">下载第 '+(i+1)+' 遍 · '+c.sec+' 秒</a>').join('')+'<p class="muted">录音仅在本页保留，刷新前请下载。也可以用手机录音，打卡时填写首遍时长。</p>'+field('speech','回听后记下两处最影响理解的表达，再重说一次。')+btn('训练打卡 →','go(0,n,2)','primary')
+ return '<div class="vEntry row wrap"><div><b>生词实战</b><br>用今天的词，练一段英文对话</div>'+btn('进入生词实战','vocabulary.open()','primary')+'</div><h2>'+d.q+'</h2><p>'+d.cue+'</p><p>'+['先看最多 5 个关键词，从 30 秒逐步练到 2 分钟。','只看图讲 2–3 分钟，再答一个追问。','脱稿讲 3–5 分钟，再答两个追问。'][Math.floor(n/30)]+'</p><div class="row wrap">'+btn('开始录音','record()','primary','id="mic"')+btn('英文追问','ask()')+'</div><p id="ask"></p>'+(clips[n]||[]).map((c,i)=>'<audio controls src="'+c.url+'"></audio><a download="Day'+(n+1)+'-'+(i+1)+'.'+c.ext+'" href="'+c.url+'">下载第 '+(i+1)+' 遍 · '+c.sec+' 秒</a>').join('')+'<p class="muted">录音仅在本页保留，刷新前请下载。也可以用手机录音，打卡时填写首遍时长。</p>'+field('speech','回听后记下两处最影响理解的表达，再重说一次。')+btn('训练打卡 →','go(0,n,2)','primary')
 }
 let q=0
 function ask(){let questions=n===89?['Why this design?','What remains untested?']:follow;$('#ask').textContent=questions[q++%questions.length]}
